@@ -1,0 +1,11 @@
+[theme]
+base = "dark"
+primaryColor = "#7c6af7"
+backgroundColor = "#0a0a0f"
+secondaryBackgroundColor = "#13131a"
+textColor = "#e2e2f0"
+
+[server]
+# Streamlit Cloud sets this automatically
+# headless = true
+# port = 8501

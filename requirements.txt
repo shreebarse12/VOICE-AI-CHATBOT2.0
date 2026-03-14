@@ -1,0 +1,14 @@
+# Streamlit frontend
+streamlit>=1.35.0
+
+# OpenAI SDK — used for Groq's compatible endpoint (STT + LLM)
+openai>=1.30.0
+
+# Free TTS — no API key needed
+gtts>=2.5.0
+
+# Environment variable loading
+python-dotenv>=1.0.0
+
+# Optional: Anthropic Claude as LLM
+# anthropic>=0.26.0
