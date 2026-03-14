@@ -1,7 +1,4 @@
-"""
-llm.py — LLM streaming via Groq
-Reads API key from env vars OR Streamlit secrets.
-"""
+
 import asyncio, logging, os
 from typing import AsyncGenerator, List
 import openai
@@ -24,14 +21,14 @@ class LLM:
         self.mock_mode = False
         provider = os.getenv("LLM_PROVIDER", "groq").lower()
 
-        if provider == "anthropic":
-            api_key = os.getenv("ANTHROPIC_API_KEY", "")
+        if provider == "groq":
+            api_key = os.getenv("GROQ_API_KEY", "")
             if api_key:
-                import anthropic
-                self.client = anthropic.AsyncAnthropic(api_key=api_key)
-                self.model = os.getenv("LLM_MODEL", "claude-3-haiku-20240307")
-                self.provider = "anthropic"
-                logger.info("LLM: Anthropic (%s)", self.model)
+                import groq
+                self.client = groq.AsyncGroq(api_key=api_key)
+                self.model = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+                self.provider = "groq"
+                logger.info("LLM: Groq (%s)", self.model)
             else:
                 self.mock_mode = True
         else:

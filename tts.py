@@ -1,6 +1,3 @@
-"""
-tts.py — Text-to-Speech (gTTS default, free)
-"""
 import asyncio, logging, io, os
 from typing import AsyncGenerator
 

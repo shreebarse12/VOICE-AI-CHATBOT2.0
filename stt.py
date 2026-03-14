@@ -1,7 +1,4 @@
-"""
-stt.py — Speech-to-Text via Groq Whisper
-Reads API key from env vars OR Streamlit secrets automatically.
-"""
+
 import asyncio, io, logging, os, wave
 from typing import Optional
 import openai

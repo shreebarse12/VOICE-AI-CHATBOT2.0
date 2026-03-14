@@ -1,40 +1,3 @@
-"""
-rag.py — Retrieval-Augmented Generation (RAG)
-==============================================
-Bonus feature: lets the AI answer questions from a custom knowledge base.
-
-HOW RAG WORKS:
-  1. INDEXING (one-time):
-     - Take your documents (PDFs, text files, etc.)
-     - Split them into small chunks (~200-500 tokens each)
-     - Convert each chunk to an "embedding" (a vector of ~1500 numbers
-       that captures the meaning of the text)
-     - Store all embeddings in a vector database
-
-  2. RETRIEVAL (at query time):
-     - Take the user's question
-     - Convert it to an embedding (same embedding model)
-     - Find the top-K chunks whose embeddings are most similar
-       (cosine similarity = dot product of normalized vectors)
-     - Return those chunks as "context"
-
-  3. AUGMENTED GENERATION:
-     - Prepend the retrieved chunks to the LLM prompt:
-       "Here is relevant information: [chunks]. Answer this question: [query]"
-     - The LLM answers using both its training + the retrieved context
-
-WHY THIS MATTERS:
-  Without RAG: AI can only answer from training data (cutoff: 2024)
-  With RAG: AI can answer from YOUR documents, real-time data, proprietary info
-
-IMPLEMENTATION APPROACH:
-  We use a simple in-memory vector store (no database needed for demo).
-  For production: Pinecone, Weaviate, pgvector, or Chroma.
-
-  Embeddings: OpenAI text-embedding-3-small (1536 dimensions, cheap and fast)
-  Fallback: TF-IDF keyword matching (no API needed)
-"""
-
 import asyncio
 import json
 import logging
@@ -57,22 +20,7 @@ CHUNK_OVERLAP = 50
 
 
 class SimpleVectorStore:
-    """
-    In-memory vector store using cosine similarity.
-
-    Stores: list of (text_chunk, embedding_vector) pairs.
-    Search: compute cosine similarity between query embedding and all stored embeddings.
-    Return: top-K most similar chunks.
-
-    COSINE SIMILARITY:
-      Measures the angle between two vectors.
-      1.0 = identical direction (very relevant)
-      0.0 = perpendicular (unrelated)
-      -1.0 = opposite (contradictory)
-
-      cos(θ) = (A · B) / (|A| × |B|)
-    """
-
+    
     def __init__(self):
         self.chunks: List[str] = []
         self.embeddings: List[List[float]] = []
@@ -110,16 +58,7 @@ class SimpleVectorStore:
 
 
 class TFIDFStore:
-    """
-    Fallback vector store using TF-IDF keyword matching.
-    Works without any API keys or ML models.
-
-    TF-IDF (Term Frequency-Inverse Document Frequency):
-    - TF: how often a word appears in this chunk
-    - IDF: how rare the word is across all chunks
-    - TF-IDF score = TF × IDF (rare words that appear frequently → high score)
-    """
-
+ 
     def __init__(self):
         self.chunks: List[str] = []
         self._idf: dict = {}
@@ -169,16 +108,7 @@ class TFIDFStore:
 
 
 class RAG:
-    """
-    Retrieval-Augmented Generation system.
-
-    Usage:
-      rag = RAG()
-      await rag.load_documents("knowledge_base/")
-      context = await rag.retrieve("What is the refund policy?")
-      # Prepend context to LLM messages
-    """
-
+   
     def __init__(self):
         self.use_embeddings = bool(os.getenv("OPENAI_API_KEY"))
         self.vector_store = SimpleVectorStore() if self.use_embeddings else None
@@ -193,10 +123,6 @@ class RAG:
             logger.info("RAG: Using TF-IDF fallback (no embeddings API)")
 
     async def load_documents(self, docs_dir: str = "knowledge_base"):
-        """
-        Load all .txt and .md files from a directory into the RAG index.
-        Call this once at startup.
-        """
         docs_path = Path(docs_dir)
         if not docs_path.exists():
             logger.info("RAG: No knowledge_base directory found. RAG disabled.")
@@ -230,10 +156,7 @@ class RAG:
         logger.info("RAG: Indexed %d chunks from %d files", len(all_chunks), file_count)
 
     async def retrieve(self, query: str) -> Optional[str]:
-        """
-        Retrieve relevant context for a user query.
-        Returns a formatted string ready to prepend to the LLM prompt.
-        """
+    
         if not self.enabled:
             return None
 
@@ -254,7 +177,6 @@ class RAG:
         return f"Relevant information from the knowledge base:\n\n{context}"
 
     async def _semantic_search(self, query: str) -> List[Tuple[str, float]]:
-        """Use OpenAI embeddings for semantic similarity search."""
         try:
             response = await self.embed_client.embeddings.create(
                 model="text-embedding-3-small",
@@ -284,15 +206,7 @@ class RAG:
 
     @staticmethod
     def _chunk_text(text: str, source: str = "") -> List[str]:
-        """
-        Split text into overlapping chunks.
-
-        WHY OVERLAP?
-          If a fact spans the end of one chunk and the start of the next,
-          overlap ensures it's captured in at least one chunk.
-
-        Strategy: split on paragraph boundaries, then enforce max size.
-        """
+    
         # Split on double newlines (paragraph breaks)
         paragraphs = [p.strip() for p in re.split(r'\n\n+', text) if p.strip()]
 

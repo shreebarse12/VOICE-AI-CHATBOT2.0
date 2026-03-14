@@ -1,29 +1,3 @@
-"""
-app.py — Voice AI with Streamlit Frontend
-==========================================
-This is the entire app in one file.
-
-HOW IT WORKS:
-  1. User clicks the mic button → browser records audio
-  2. Streamlit's st.audio_input() captures the recording as WAV bytes
-  3. We pipe those bytes through: STT → RAG → LLM → TTS
-  4. The AI response text + audio plays back in the browser
-
-WHY PUSH-TO-TALK (not always-listening):
-  Streamlit runs as a Python script that re-executes top-to-bottom
-  on every user interaction. It cannot hold a persistent WebSocket
-  connection for streaming audio. So we use push-to-talk:
-  - User holds mic button while speaking
-  - Releases → audio sent to pipeline
-  - Response plays back
-
-  This is simpler and works great for demos and assignments.
-
-DEPLOYMENT:
-  Push to GitHub → connect to share.streamlit.io → set GROQ_API_KEY secret
-  Completely free. No servers, no nginx, no Docker.
-"""
-
 import asyncio
 import io
 import os
