@@ -27,7 +27,7 @@ streamlit run app.py
    ```
    GROQ_API_KEY = "gsk_your_key_here"
    ```
-5. Click Deploy — live in ~2 minutes at `https://yourapp.streamlit.app`
+5. Click Deploy — live in ~2 minutes at `(https://voice-ai-chatbot20.streamlit.app/)`
 
 ## How it works
 
